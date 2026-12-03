@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Invoice Exports</div>
+        <div class="panel-subtitle">Download customer invoices and operational reports</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="exportSelect">Select Invoice Reference</label>
+      <select id="exportSelect" class="form-control">
+        {% for f in exports %}
+        <option value="{{ f }}">{{ f }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="button" id="downloadExportBtn" class="btn btn-primary">Download Report</button>
+    <div id="exportStatus"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Product Search</div>
+        <div class="panel-subtitle">Search the retail catalogue by name, SKU, or category</div>
+      </div>
+    </div>
+    <div class="toolbar-group">
+      <input type="text" id="productSearchInput" placeholder="e.g. Kettle, MRC-1001, Electronics" class="form-control" style="flex:1;">
+      <button type="button" id="productSearchBtn" class="btn btn-primary">Search</button>
+    </div>
+    <div id="productSearchResults" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Shipping Formula Preview</div>
+        <div class="panel-subtitle">Test custom shipping pricing rules against an order subtotal</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="formulaInput">Formula Expression (variable: subtotal)</label>
+      <input type="text" id="formulaInput" value="subtotal * 0.05" class="form-control">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="formulaSubtotalInput">Sample Subtotal ($)</label>
+      <input type="number" id="formulaSubtotalInput" value="1000" class="form-control">
+    </div>
+    <button type="button" id="previewFormulaBtn" class="btn btn-primary">Preview Shipping Cost</button>
+    <div id="formulaResult"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Saved Workspace Import</div>
+        <div class="panel-subtitle">Import a saved dashboard configuration JSON</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="workspacePayloadInput">Configuration Payload</label>
+      <textarea id="workspacePayloadInput" rows="4" class="form-control">{"theme": "light", "sidebar_collapsed": false, "dashboard_layout": "grid", "visible_widgets": ["revenue", "orders", "inventory"], "table_page_size": 5}</textarea>
+    </div>
+    <button type="button" id="importWorkspaceBtn" class="btn btn-primary">Import Configuration</button>
+    <div id="workspaceImportResult"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/tools.js"></script>
+{% endblock %}

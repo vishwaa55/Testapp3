@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="toolbar">
+    <form method="get" action="/orders" class="toolbar-group">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search order # or customer..." class="form-control" style="width:240px;">
+      <select name="status" id="statusFilter" class="form-control" style="width:180px;">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Apply Filter</button>
+      <a href="/orders" class="btn btn-secondary">Reset</a>
+    </form>
+    <div class="panel-subtitle">Showing {{ orders|length }} of {{ total }} orders</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Order Date</th>
+          <th>Order Value</th>
+          <th>Payment</th>
+          <th>Fulfilment</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>{{ order.order_number }}</strong></td>
+          <td>{{ order.customer_name }}<br><span class="panel-subtitle">{{ order.customer_email }}</span></td>
+          <td>{{ order.order_date }}</td>
+          <td>${{ "%.2f"|format(order.total_amount) }}</td>
+          <td>
+            <span class="badge {% if order.payment_status == 'Paid' %}badge-success{% elif order.payment_status == 'Refunded' %}badge-danger{% else %}badge-warning{% endif %}">
+              {{ order.payment_status }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if order.fulfilment_status == 'Delivered' %}badge-success{% elif order.fulfilment_status == 'Cancelled' %}badge-danger{% elif order.fulfilment_status == 'Shipped' %}badge-info{% else %}badge-warning{% endif %}">
+              {{ order.fulfilment_status }}
+            </span>
+          </td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm view-order-btn" data-order-id="{{ order.id }}">Details</button>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="empty-state">No orders matched your filter criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <div class="panel-subtitle">Page {{ page }} of {{ total_pages }} ({{ total }} total records)</div>
+    <div class="pagination-controls">
+      {% if page > 1 %}
+      <a class="btn btn-secondary btn-sm" href="/orders?page={{ page - 1 }}&page_size={{ page_size }}&search={{ search }}&status={{ selected_status }}">Previous</a>
+      {% endif %}
+      {% for p in range(1, total_pages + 1) %}
+      <a class="btn {% if p == page %}btn-primary{% else %}btn-secondary{% endif %} btn-sm"
+         href="/orders?page={{ p }}&page_size={{ page_size }}&search={{ search }}&status={{ selected_status }}">{{ p }}</a>
+      {% endfor %}
+      {% if page < total_pages %}
+      <a class="btn btn-secondary btn-sm" href="/orders?page={{ page + 1 }}&page_size={{ page_size }}&search={{ search }}&status={{ selected_status }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="orderModal">
+  <div class="modal-card">
+    <div class="panel-header">
+      <div class="panel-title" id="modalOrderTitle">Order Details</div>
+      <button type="button" class="btn btn-secondary btn-sm" id="closeOrderModal">Close</button>
+    </div>
+    <div id="modalOrderBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/orders.js"></script>
+{% endblock %}

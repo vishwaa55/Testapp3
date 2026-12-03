@@ -1,0 +1,9 @@
+MERIDIAN RETAIL CONSOLE - INVOICE
+Invoice: INV-2026-1003
+Order: ORD-1022
+Customer: Nadia Chen
+Date: 2026-11-13
+Subtotal: $514.29
+Tax (5%): $25.71
+Total: $540.00
+Status: Paid

@@ -1,0 +1,9 @@
+MERIDIAN RETAIL CONSOLE - INVOICE
+Invoice: INV-2026-1005
+Order: ORD-1018
+Customer: Priya Nair
+Date: 2026-11-11
+Subtotal: $595.24
+Tax (5%): $29.76
+Total: $625.00
+Status: Paid

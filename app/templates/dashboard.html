@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <div>
+    <span class="panel-subtitle">Operational snapshot for the selected reporting window</span>
+  </div>
+  <form method="get" action="/" class="toolbar-group">
+    <label class="form-label" style="margin:0;">Date Range:</label>
+    <select name="range_days" class="form-control" style="width:auto;" onchange="this.form.submit()">
+      <option value="7" {% if range_days == 7 %}selected{% endif %}>Last 7 Days</option>
+      <option value="14" {% if range_days == 14 %}selected{% endif %}>Last 14 Days</option>
+      <option value="30" {% if range_days == 30 %}selected{% endif %}>Last 30 Days</option>
+    </select>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Revenue</div>
+    <div class="kpi-value">${{ "%.2f"|format(total_revenue) }}</div>
+    <div class="kpi-meta"><span class="badge badge-success">Active Window</span></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Orders</div>
+    <div class="kpi-value">{{ total_orders }}</div>
+    <div class="kpi-meta">Across all channels</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Average Order Value</div>
+    <div class="kpi-value">${{ "%.2f"|format(avg_order_value) }}</div>
+    <div class="kpi-meta">Per completed transaction</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Low Stock Products</div>
+    <div class="kpi-value">{{ low_stock_count }}</div>
+    <div class="kpi-meta"><span class="badge badge-warning">Attention Required</span></div>
+  </div>
+</div>
+
+<div class="grid-3-1">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Revenue Trend</div>
+        <div class="panel-subtitle">Daily gross retail sales</div>
+      </div>
+    </div>
+    <div id="revenueChart" class="chart-box"
+         data-labels='{{ revenue_labels | tojson }}'
+         data-values='{{ revenue_values | tojson }}'></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Order Status Distribution</div>
+        <div class="panel-subtitle">Current fulfilment mix</div>
+      </div>
+    </div>
+    {% for status, count in status_counts.items() %}
+    <div class="breakdown-row">
+      <span>{{ status }}</span>
+      <strong>{{ count }}</strong>
+    </div>
+    {% endfor %}
+    <div style="margin-top:16px;">
+      <div class="panel-title" style="font-size:13px; margin-bottom:8px;">Sales Performance</div>
+      <div class="panel-subtitle">Store conversion and fulfilment SLA remain on target for this period.</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Recent Orders</div>
+      <a href="/orders" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong>{{ order.order_number }}</strong></td>
+            <td>{{ order.customer_name }}</td>
+            <td>${{ "%.2f"|format(order.total_amount) }}</td>
+            <td>
+              <span class="badge {% if order.fulfilment_status == 'Delivered' %}badge-success{% elif order.fulfilment_status == 'Cancelled' %}badge-danger{% elif order.fulfilment_status == 'Shipped' %}badge-info{% else %}badge-warning{% endif %}">
+                {{ order.fulfilment_status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Low Stock Alerts &amp; Activity</div>
+      <a href="/inventory" class="btn btn-secondary btn-sm">Manage Stock</a>
+    </div>
+    {% for item in low_stock_items %}
+    <div class="breakdown-row">
+      <span><strong>{{ item.name }}</strong> ({{ item.sku }})</span>
+      <span class="badge {% if item.status == 'Critical Stock' %}badge-danger{% else %}badge-warning{% endif %}">
+        {{ item.available_qty }} left
+      </span>
+    </div>
+    {% else %}
+    <p class="panel-subtitle">All monitored products are adequately stocked.</p>
+    {% endfor %}
+
+    <div style="margin-top:18px;">
+      <div class="panel-title" style="font-size:13px; margin-bottom:8px;">Recent Activity</div>
+      {% for log in recent_activity %}
+      <div class="breakdown-row">
+        <span><strong>{{ log.action }}</strong> · {{ log.details }}</span>
+        <span class="panel-subtitle">{{ log.actor }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

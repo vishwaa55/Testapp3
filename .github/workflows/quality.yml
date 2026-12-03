@@ -1,0 +1,140 @@
+name: Meridian Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: "Functional test scenario to execute"
+        required: true
+        default: "all-functional"
+        type: choice
+        options:
+          - checkout-calculation
+          - order-status
+          - pagination
+          - empty-analytics
+          - inventory-threshold
+          - all-functional
+
+jobs:
+  smoke-checks:
+    name: Application Smoke Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run baseline smoke tests
+        run: pytest tests/smoke/test_application.py
+
+  manual-functional-scenario:
+    name: Functional Scenario (${{ inputs.scenario }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run selected functional scenario
+        run: |
+          case "${{ inputs.scenario }}" in
+            checkout-calculation)
+              pytest tests/functional/test_checkout.py
+              ;;
+            order-status)
+              pytest tests/functional/test_orders.py
+              ;;
+            pagination)
+              pytest tests/functional/test_pagination.py
+              ;;
+            empty-analytics)
+              pytest tests/functional/test_analytics.py
+              ;;
+            inventory-threshold)
+              pytest tests/functional/test_inventory.py
+              ;;
+            all-functional)
+              pytest tests/functional/
+              ;;
+          esac
+
+  pr-incremental-validation:
+    name: Pull Request Incremental Validation
+    if: github.event_name == 'pull_request'
+    needs: smoke-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies and Semgrep
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt semgrep
+      - name: Identify changed files and run mapped contract tests
+        run: |
+          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+          TARGET_TESTS=$(python scripts/select_changed_tests.py $CHANGED_FILES)
+          if [ -n "$TARGET_TESTS" ]; then
+            echo "Running mapped tests: $TARGET_TESTS"
+            pytest $TARGET_TESTS
+          else
+            echo "No service-specific contract tests mapped to changed files."
+          fi
+      - name: Run Semgrep on modified Python files
+        run: |
+          CHANGED_PY=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- '*.py' || true)
+          if [ -n "$CHANGED_PY" ]; then
+            echo "Scanning modified Python files: $CHANGED_PY"
+            semgrep --config .semgrep/rules.yml --error --json -o semgrep-pr.json $CHANGED_PY
+          else
+            echo "No Python files modified in this pull request."
+          fi
+      - name: Upload PR Semgrep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-pr-report
+          path: semgrep-pr.json
+          if-no-files-found: ignore
+
+  full-semgrep-scan:
+    name: Static Security Scan
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Semgrep
+        run: pip install semgrep
+      - name: Run Semgrep across application source
+        run: semgrep --config .semgrep/rules.yml --json -o semgrep-full.json app/
+      - name: Upload Semgrep JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-full-report
+          path: semgrep-full.json

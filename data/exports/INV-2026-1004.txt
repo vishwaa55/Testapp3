@@ -1,0 +1,9 @@
+MERIDIAN RETAIL CONSOLE - INVOICE
+Invoice: INV-2026-1004
+Order: ORD-1020
+Customer: Elena Rostova
+Date: 2026-11-12
+Subtotal: $264.76
+Tax (5%): $13.24
+Total: $278.00
+Status: Paid

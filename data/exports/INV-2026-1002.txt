@@ -1,0 +1,9 @@
+MERIDIAN RETAIL CONSOLE - INVOICE
+Invoice: INV-2026-1002
+Order: ORD-1023
+Customer: Julian Mercer
+Date: 2026-11-14
+Subtotal: $180.00
+Tax (5%): $9.00
+Total: $189.00
+Status: Paid

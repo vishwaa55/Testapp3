@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Order Configuration</div>
+        <div class="panel-subtitle">Simulate line items, promotional coupons, tax, and shipping</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="productSelect">Quick Product Selection (optional)</label>
+      <select id="productSelect" class="form-control">
+        <option value="">Custom subtotal entry</option>
+        {% for p in products %}
+        <option value="{{ p.price }}">{{ p.name }} (${{ "%.2f"|format(p.price) }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="quantityInput">Quantity</label>
+      <input id="quantityInput" type="number" min="1" value="1" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="subtotalInput">Subtotal ($)</label>
+      <input id="subtotalInput" type="number" step="0.01" min="0" value="1000" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="couponInput">Coupon Code (try SAVE10, SAVE15, WELCOME5)</label>
+      <input id="couponInput" type="text" value="SAVE10" class="form-control">
+    </div>
+
+    <div class="grid-2" style="margin-bottom:0;">
+      <div class="form-group">
+        <label class="form-label" for="taxRateInput">Tax Rate (%)</label>
+        <input id="taxRateInput" type="number" step="0.1" min="0" value="5" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="shippingInput">Shipping ($)</label>
+        <input id="shippingInput" type="number" step="0.01" min="0" value="0" class="form-control">
+      </div>
+    </div>
+
+    <button type="button" id="calculateBtn" class="btn btn-primary" style="width:100%; margin-top:8px;">Recalculate Totals</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Calculation Breakdown</div>
+        <div class="panel-subtitle">Itemized pricing summary</div>
+      </div>
+    </div>
+
+    <div class="breakdown-row">
+      <span>Subtotal</span>
+      <strong id="outSubtotal">${{ "%.2f"|format(calc.subtotal) }}</strong>
+    </div>
+    <div class="breakdown-row">
+      <span>Coupon Discount (<span id="outDiscountPct">{{ calc.discount_percent }}</span>%)</span>
+      <strong id="outDiscountAmt">-${{ "%.2f"|format(calc.discount_amount) }}</strong>
+    </div>
+    <div class="breakdown-row">
+      <span>Taxable Amount</span>
+      <strong id="outTaxable">${{ "%.2f"|format(calc.taxable_amount) }}</strong>
+    </div>
+    <div class="breakdown-row">
+      <span>Tax (<span id="outTaxRate">{{ calc.tax_rate }}</span>%)</span>
+      <strong id="outTaxAmt">${{ "%.2f"|format(calc.tax_amount) }}</strong>
+    </div>
+    <div class="breakdown-row">
+      <span>Shipping Charges</span>
+      <strong id="outShipping">${{ "%.2f"|format(calc.shipping) }}</strong>
+    </div>
+    <div class="breakdown-row total">
+      <span>Final Payable Amount</span>
+      <span id="outFinalTotal">${{ "%.2f"|format(calc.final_total) }}</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/checkout.js"></script>
+{% endblock %}

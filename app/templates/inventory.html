@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total SKUs</div>
+    <div class="kpi-value">{{ items|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">In Stock</div>
+    <div class="kpi-value" style="color:var(--success);">{{ in_stock|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Low Stock</div>
+    <div class="kpi-value" style="color:var(--warning);">{{ low_stock|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Critical Stock</div>
+    <div class="kpi-value" style="color:var(--danger);">{{ critical_stock|length }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <form method="get" action="/inventory" class="toolbar">
+    <div class="toolbar-group">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search product, SKU, or supplier..." class="form-control" style="width:260px;">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="/inventory" class="btn btn-secondary">Clear</a>
+    </div>
+  </form>
+
+  {% for section_title, section_items, badge_class in [
+    ("Critical Stock", critical_stock, "badge-danger"),
+    ("Low Stock", low_stock, "badge-warning"),
+    ("In Stock", in_stock, "badge-success")
+  ] %}
+  <div style="margin-top:20px;">
+    <div class="panel-header" style="margin-bottom:10px;">
+      <div class="panel-title">{{ section_title }} ({{ section_items|length }})</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Available</th>
+            <th>Reserved</th>
+            <th>Threshold</th>
+            <th>Status</th>
+            <th>Supplier</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in section_items %}
+          <tr>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.sku }}</td>
+            <td>{{ item.available_qty }}</td>
+            <td>{{ item.reserved_qty }}</td>
+            <td>{{ item.reorder_threshold }}</td>
+            <td><span class="badge {{ badge_class }}">{{ item.status }}</span></td>
+            <td>{{ item.supplier }}</td>
+            <td>
+              <button type="button" class="btn btn-secondary btn-sm restock-btn" data-product-id="{{ item.id }}">+10 Restock</button>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="panel-subtitle">No products in {{ section_title }}.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/inventory.js"></script>
+{% endblock %}

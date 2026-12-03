@@ -1,0 +1,9 @@
+MERIDIAN RETAIL CONSOLE - INVOICE
+Invoice: INV-2026-1001
+Order: ORD-1024
+Customer: Clara Vance
+Date: 2026-11-14
+Subtotal: $392.86
+Tax (5%): $19.64
+Total: $412.50
+Status: Paid

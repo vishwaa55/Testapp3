@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Webhook &amp; External Integrations</div>
+      <div class="panel-subtitle">Monitor connected services, signing key status, and webhook health</div>
+    </div>
+    <span class="badge {% if secret_configured %}badge-success{% else %}badge-danger{% endif %}">
+      Signing Secret: {% if secret_configured %}Configured{% else %}Missing{% endif %}
+    </span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Integration Name</th>
+          <th>Provider</th>
+          <th>Endpoint</th>
+          <th>Connection Status</th>
+          <th>Signature Verification</th>
+          <th>Last Checked</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in integrations %}
+        <tr>
+          <td><strong>{{ item.name }}</strong></td>
+          <td>{{ item.provider }}</td>
+          <td><code>{{ item.endpoint_url }}</code></td>
+          <td>
+            <span class="badge {% if item.status == 'Connected' %}badge-success{% else %}badge-warning{% endif %}" id="status-{{ item.id }}">
+              {{ item.status }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if item.signature_verified %}badge-success{% else %}badge-danger{% endif %}" id="sig-{{ item.id }}">
+              {% if item.signature_verified %}Verified{% else %}Unverified{% endif %}
+            </span>
+          </td>
+          <td>{{ item.last_checked }}</td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm test-conn-btn" data-id="{{ item.id }}">Test Connection</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="integrationTestMsg"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll(".test-conn-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const id = btn.dataset.id;
+    const res = await fetch(`/api/integrations/${id}/test`, { method: "POST" });
+    const data = await res.json();
+    const statusEl = document.getElementById(`status-${id}`);
+    const sigEl = document.getElementById(`sig-${id}`);
+    if (statusEl) {
+      statusEl.textContent = data.status;
+      statusEl.className = `badge ${data.status === "Connected" ? "badge-success" : "badge-danger"}`;
+    }
+    if (sigEl) {
+      sigEl.textContent = data.signature_verified ? "Verified" : "Unverified";
+      sigEl.className = `badge ${data.signature_verified ? "badge-success" : "badge-danger"}`;
+    }
+    document.getElementById("integrationTestMsg").innerHTML =
+      `<div class="alert-box ${data.signature_verified ? "alert-success" : "alert-danger"}">
+        Tested <strong>${data.name}</strong>: ${data.status} (Signature ${data.signature_verified ? "Verified" : "Failed"})
+      </div>`;
+  });
+});
+</script>
+{% endblock %}

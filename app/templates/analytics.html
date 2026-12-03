@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <form method="get" action="/analytics" class="toolbar">
+    <div class="toolbar-group">
+      <label class="form-label" style="margin:0;">Start Date:</label>
+      <input type="date" name="start_date" value="{{ start_date }}" class="form-control" style="width:auto;">
+      <label class="form-label" style="margin:0;">End Date:</label>
+      <input type="date" name="end_date" value="{{ end_date }}" class="form-control" style="width:auto;">
+      <button type="submit" class="btn btn-primary">Load Period</button>
+    </div>
+    <div class="toolbar-group">
+      <a href="/analytics?start_date=2026-11-01&end_date=2026-11-14" class="btn btn-secondary btn-sm">Nov 1–14, 2026</a>
+      <a href="/analytics?start_date=2026-11-08&end_date=2026-11-14" class="btn btn-secondary btn-sm">Last 7 Days</a>
+      <a href="/analytics?start_date=2025-12-01&end_date=2025-12-14" class="btn btn-secondary btn-sm">Dec 2025 (No Activity)</a>
+    </div>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Revenue</div>
+    <div class="kpi-value">${{ "%.2f"|format(summary.total_revenue) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Orders Processed</div>
+    <div class="kpi-value">{{ summary.orders_processed }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Conversion Rate</div>
+    <div class="kpi-value">{{ summary.conversion_rate }}%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Average Order Value</div>
+    <div class="kpi-value">${{ "%.2f"|format(summary.average_order_value) }}</div>
+  </div>
+</div>
+
+{% if summary.is_empty %}
+<div class="panel">
+  <div class="empty-state">
+    <h3>No Operational Activity Recorded</h3>
+    <p style="margin-top:6px;">There are no orders or store visits recorded between {{ start_date }} and {{ end_date }}.</p>
+  </div>
+</div>
+{% else %}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Daily Revenue</div>
+    </div>
+    <div id="analyticsRevenueChart" class="chart-box"
+         data-series='{{ summary.daily_revenue | tojson }}'></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">Sales by Category</div>
+    </div>
+    {% for cat, rev in summary.sales_by_category.items() %}
+    <div class="breakdown-row">
+      <span>{{ cat }}</span>
+      <strong>${{ "%.2f"|format(rev) }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const el = document.getElementById("analyticsRevenueChart");
+  if (!el) return;
+  const series = JSON.parse(el.dataset.series || "[]");
+  if (!series.length) return;
+  const maxVal = Math.max(...series.map(d => d.revenue), 1);
+  const bars = series.map(d => {
+    const h = Math.max(8, Math.round((d.revenue / maxVal) * 140));
+    return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;">
+      <div style="font-size:11px; color:#64748b;">$${Math.round(d.revenue)}</div>
+      <div style="width:100%; max-width:28px; height:${h}px; background:#2563eb; border-radius:6px 6px 0 0;"></div>
+      <div style="font-size:10px; color:#64748b;">${d.date.slice(5)}</div>
+    </div>`;
+  }).join("");
+  el.innerHTML = `<div style="display:flex; align-items:flex-end; gap:8px; height:200px; padding-top:16px;">${bars}</div>`;
+})();
+</script>
+{% endblock %}

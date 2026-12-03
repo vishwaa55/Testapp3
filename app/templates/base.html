@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }} · Meridian Retail Console</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+          <h1>Meridian</h1>
+          <span>Retail Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Operations</div>
+        <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Overview</a>
+        <a href="/orders" class="nav-link {% if active_page == 'orders' %}active{% endif %}">Orders</a>
+        <a href="/checkout" class="nav-link {% if active_page == 'checkout' %}active{% endif %}">Checkout Simulator</a>
+        <a href="/inventory" class="nav-link {% if active_page == 'inventory' %}active{% endif %}">Inventory</a>
+        <a href="/analytics" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">Analytics</a>
+
+        <div class="nav-section-label">Administration</div>
+        <a href="/tools" class="nav-link {% if active_page == 'tools' %}active{% endif %}">Business Tools</a>
+        <a href="/settings/integrations" class="nav-link {% if active_page == 'integrations' %}active{% endif %}">Integrations</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>Meridian Flagship · Store #01</div>
+        <div>v1.0.0</div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 class="topbar-title">{{ page_title }}</h2>
+          <span class="store-pill">Flagship Store · North America</span>
+        </div>
+        <div class="topbar-right">
+          <form class="topbar-search" action="/orders" method="get">
+            <input type="text" name="search" placeholder="Search orders...">
+          </form>
+          <button class="notif-btn" title="Notifications" type="button">
+            <span>&#128276;</span>
+            <span class="notif-dot"></span>
+          </button>
+          <div class="user-menu">
+            <div class="user-avatar">MR</div>
+            <div class="user-info">
+              <div class="user-name">Maya Reynolds</div>
+              <div class="user-role">Store Operations</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
